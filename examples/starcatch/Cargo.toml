@@ -1,0 +1,9 @@
+[package]
+name = "starcatch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+macroquad = { version = "0.4", features = ["audio"] }
+wasmcart-macroquad = { path = "../../crates/wasmcart-macroquad", features = ["debug"] }

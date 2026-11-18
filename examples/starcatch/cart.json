@@ -1,0 +1,6 @@
+{
+  "title": "Starcatch",
+  "description": "Catch the falling stars and dodge the rocks. A small macroquad game played with a gamepad.",
+  "author": "wasmcart-macroquad",
+  "controls": "dpad,a"
+}

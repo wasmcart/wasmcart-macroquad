@@ -1,0 +1,92 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 9ce97ea..54b87de 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -45,6 +45,10 @@ log-impl = []
+ name = "miniquad"
+ path = "src/lib.rs"
+ 
++[target.'cfg(target_arch = "wasm32")'.dependencies.wasmcart-macroquad]
++path = "../../crates/wasmcart-macroquad"
++version = "0.1"
++
+ [dev-dependencies.fontdue]
+ version = "0.8"
+ 
+diff --git a/src/graphics/gl.rs b/src/graphics/gl.rs
+index 5fb34c0..ecd33ce 100644
+--- a/src/graphics/gl.rs
++++ b/src/graphics/gl.rs
+@@ -648,6 +648,9 @@ pub fn load_shader(shader_type: GLenum, source: &str) -> Result<GLuint, ShaderEr
+         let shader = glCreateShader(shader_type);
+         assert!(shader != 0);
+ 
++        // wasmcart: see wasmcart_macroquad::shader_source.
++        #[cfg(target_arch = "wasm32")]
++        let source = &*wasmcart_macroquad::shader_source(shader_type == GL_FRAGMENT_SHADER, source);
+         let cstring = CString::new(source)?;
+         let csource = [cstring];
+         glShaderSource(shader, 1, csource.as_ptr() as *const _, std::ptr::null());
+diff --git a/src/lib.rs b/src/lib.rs
+index e7f9d50..de78fb6 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -7,6 +7,10 @@
+     clippy::missing_safety_doc
+ )]
+ 
++// wasmcart: link the backend that stands in for gl.js on a wasmcart host.
++#[cfg(target_arch = "wasm32")]
++extern crate wasmcart_macroquad;
++
+ pub mod conf;
+ mod event;
+ pub mod fs;
+diff --git a/src/native/wasm/fs.rs b/src/native/wasm/fs.rs
+index 8bc5b73..f81502b 100644
+--- a/src/native/wasm/fs.rs
++++ b/src/native/wasm/fs.rs
+@@ -1,4 +1,4 @@
+-#[link(wasm_import_module = "env")]
++// wasmcart: resolved at link time by the wasmcart-macroquad crate.
+ extern "C" {
+     pub fn fs_load_file(ptr: *const i8, len: u32) -> u32;
+     pub fn fs_get_buffer_size(file_id: u32) -> i32;
+diff --git a/src/native/wasm/webgl.rs b/src/native/wasm/webgl.rs
+index 3061f0d..c273d39 100644
+--- a/src/native/wasm/webgl.rs
++++ b/src/native/wasm/webgl.rs
+@@ -313,7 +313,8 @@ pub struct __GLsync {
+ }
+ pub type GLsync = *mut __GLsync;
+ 
+-#[link(wasm_import_module = "env")]
++// wasmcart: GL comes from the host's "gl" import module (GLES 3.0 C signatures).
++#[link(wasm_import_module = "gl")]
+ extern "C" {
+     pub fn glActiveTexture(texture: GLenum);
+     pub fn glAttachShader(program: GLuint, shader: GLuint);
+diff --git a/src/native/wasm.rs b/src/native/wasm.rs
+index c79bb9c..bb2a44b 100644
+--- a/src/native/wasm.rs
++++ b/src/native/wasm.rs
+@@ -75,6 +75,7 @@ where
+ 
+     // setup initial canvas size
+     unsafe {
++        wasmcart_window_conf(conf.window_width, conf.window_height, conf.fullscreen);
+         setup_canvas_size(conf.high_dpi);
+     }
+ 
+@@ -107,8 +108,10 @@ pub unsafe fn sapp_height() -> ::core::ffi::c_int {
+     canvas_height()
+ }
+ 
+-#[link(wasm_import_module = "env")]
++// wasmcart: no import module, so these resolve at link time against the
++// definitions in the wasmcart-macroquad crate instead of becoming JS imports.
+ extern "C" {
++    pub fn wasmcart_window_conf(width: i32, height: i32, fullscreen: bool);
+     pub fn setup_canvas_size(high_dpi: bool);
+     pub fn run_animation_loop(blocking: bool);
+     pub fn canvas_width() -> i32;

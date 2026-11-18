@@ -1,0 +1,25 @@
+[package]
+name = "wasmcart-macroquad"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.79"
+description = "wasmcart backend for miniquad/macroquad: write games in Rust with macroquad, ship them as wasmcart carts"
+license = "MIT"
+repository = "https://github.com/wasmcart/wasmcart-macroquad"
+homepage = "https://wasmcart.org"
+readme = "../../README.md"
+keywords = ["wasm", "gamedev", "macroquad", "miniquad", "wasmcart"]
+categories = ["game-development", "wasm"]
+
+[features]
+default = ["ogg"]
+# Decode .ogg (Vorbis) sounds with lewton. WAV is always supported.
+ogg = ["dep:lewton"]
+# Export wc_debug_state and set WC_FLAG_DEBUG so a debug host (romdev, the
+# wasmcart CLI) can read values the game publishes with `debug::set_*`.
+# Off by default: the debug ABI is opt-in.
+debug = []
+
+[dependencies]
+wasmcart = { git = "https://github.com/wasmcart/wasmcart-rust", rev = "283d82e" }
+lewton = { version = "0.10", optional = true }

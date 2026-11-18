@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/wasmcart-macroquad", "examples/*"]
+exclude = ["vendor/miniquad"]
+
+# The wasmcart backend for miniquad: upstream 0.4.11 plus the small patch in
+# patches/miniquad-0.4.11.patch. A game outside this repository uses the same
+# line with `git = "https://github.com/wasmcart/wasmcart-macroquad"`.
+[patch.crates-io]
+miniquad = { path = "vendor/miniquad" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

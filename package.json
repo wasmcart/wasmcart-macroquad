@@ -1,0 +1,15 @@
+{
+  "name": "wasmcart-macroquad",
+  "private": true,
+  "description": "Write games in Rust with macroquad. Ship them as wasmcart carts.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "scripts/build.sh",
+    "test": "scripts/test.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.0",
+    "wasmcart": "^0.41.2"
+  }
+}
