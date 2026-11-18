@@ -129,6 +129,20 @@ fn steer() -> f32 {
     dx
 }
 
+/// Chase the lowest star still above the ship.
+fn autopilot_steer(g: &Game) -> f32 {
+    let target = g
+        .fallers
+        .iter()
+        .filter(|f| f.kind == Kind::Star && f.pos.y < SHIP_Y)
+        .max_by(|a, b| a.pos.y.total_cmp(&b.pos.y));
+    match target {
+        Some(f) if f.pos.x < g.ship_x - 8.0 => -1.0,
+        Some(f) if f.pos.x > g.ship_x + 8.0 => 1.0,
+        _ => 0.0,
+    }
+}
+
 fn start_pressed() -> bool {
     is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Enter)
 }
@@ -147,15 +161,19 @@ async fn main() {
         let dt = get_frame_time().min(1.0 / 20.0);
         let t = get_time() as f32;
 
+        // A debug host can switch on an autopilot (debug::input_i32 reads
+        // back what the host wrote); a cart built without `debug` has none.
+        let autopilot = wc::debug::input_i32("autopilot", 0) != 0;
         match g.mode {
             Mode::Title | Mode::Over => {
-                if start_pressed() {
+                if start_pressed() || autopilot && g.mode == Mode::Title {
                     g.start();
                 }
             }
             Mode::Play => {
                 g.elapsed += dt;
-                g.ship_x = (g.ship_x + steer() * SHIP_SPEED * dt).clamp(SHIP_HALF, W - SHIP_HALF);
+                let dx = if autopilot { autopilot_steer(&g) } else { steer() };
+                g.ship_x = (g.ship_x + dx * SHIP_SPEED * dt).clamp(SHIP_HALF, W - SHIP_HALF);
 
                 // Spawning speeds up over the run.
                 g.spawn_in -= dt;

@@ -114,6 +114,14 @@ wasmcart_macroquad::debug::set_f32("ship_x", ship.x);
 wasmcart_macroquad::debug::set_i32("score", score);
 ```
 
+A debug host can also write a value the game reads back, for test switches
+such as an autopilot (romdev's `wasm({op:'write', name, value})`,
+`CartHost.writeDebugValue`):
+
+```rust
+let autopilot = wasmcart_macroquad::debug::input_i32("autopilot", 0) != 0;
+```
+
 Without the feature these calls compile to nothing and the cart has no debug
 surface. starcatch uses it, which is how its checks drive a bot.
 

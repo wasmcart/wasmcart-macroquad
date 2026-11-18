@@ -43,6 +43,26 @@ pub fn set_u32(name: &'static str, value: u32) {
     let _ = (name, value);
 }
 
+/// A value the debug host may WRITE, read back by the game: a test switch
+/// (an autopilot, a level skip) that a debug host such as romdev's
+/// `wasm({op:'write', name, value})` or `CartHost.writeDebugValue` flips.
+/// The first call publishes `name` holding `default`; every call returns the
+/// value now in the table, so a host write sticks until the host writes again.
+/// Without the `debug` feature it is always `default`, and a shipped cart has
+/// no such switch.
+#[inline]
+pub fn input_i32(name: &'static str, default: i32) -> i32 {
+    #[cfg(all(feature = "debug", target_arch = "wasm32"))]
+    {
+        imp::get_or_init(name, imp::I32, default as u32 as u64) as i32
+    }
+    #[cfg(not(all(feature = "debug", target_arch = "wasm32")))]
+    {
+        let _ = name;
+        default
+    }
+}
+
 #[cfg(all(feature = "debug", target_arch = "wasm32"))]
 mod imp {
     pub const U32: u8 = 4;
@@ -67,6 +87,20 @@ mod imp {
     static mut VALUES: [u32; MAX] = [0; MAX];
     static mut NAMES: [&str; MAX] = [""; MAX];
     static mut COUNT: usize = 0;
+
+    /// The value in `name`'s slot, publishing it with `bits` first if new.
+    pub fn get_or_init(name: &'static str, ty: u8, bits: u64) -> u32 {
+        // SAFETY: single threaded; the host writes the table between frames.
+        unsafe {
+            let names = &*core::ptr::addr_of!(NAMES);
+            let count = *core::ptr::addr_of!(COUNT);
+            if let Some(i) = names[..count].iter().position(|n| *n == name) {
+                return (*core::ptr::addr_of!(VALUES))[i];
+            }
+        }
+        set(name, ty, bits);
+        bits as u32
+    }
 
     pub fn set(name: &'static str, ty: u8, bits: u64) {
         // SAFETY: single threaded; the host reads the table between frames.

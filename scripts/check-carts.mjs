@@ -210,6 +210,22 @@ async function play(frames, bot) {
   const idle = await play(600, false);
   control('a run with no input as a played game', idle.started || idle.maxScore > 0 || idle.travel > 0,
     `started=${idle.started} score=${idle.maxScore}`);
+  // debug::input_i32: a host write switches the cart's autopilot on.
+  {
+    const auto = async (on) => {
+      const cart = await boot('starcatch');
+      for (let i = 0; i < 10; i++) cart.runFrame([]);
+      cart.writeDebugValue('autopilot', on ? 1 : 0);
+      for (let i = 0; i < 900; i++) cart.runFrame([]);
+      const r = { mode: cart.readDebugValue('mode').value, score: cart.readDebugValue('score').value, flag: cart.readDebugValue('autopilot').value };
+      cart.destroy?.();
+      return r;
+    };
+    const on = await auto(true);
+    check('starcatch: a host write to debug::input_i32 turns the autopilot on', on.flag === 1 && on.mode !== 0 && on.score >= 30, `mode ${on.mode} score ${on.score}`);
+    const off = await auto(false);
+    control('the autopilot left off as one that plays', off.mode !== 0 || off.score > 0, `mode ${off.mode} score ${off.score}`);
+  }
   control('a silent cart (shapes) as one with sound', shapesAudio.rms > 0.01, `rms ${shapesAudio.rms.toFixed(4)}`);
 }
 
