@@ -26,6 +26,10 @@ scripts/build.sh            # dist/shapes.wasc, dist/starcatch.wasc
 npx wasmcart dist/starcatch.wasc
 ```
 
+Complete games: [wasmcart-rust-examples](https://github.com/wasmcart/wasmcart-rust-examples)
+has three macroquad games built on this backend (a twin-stick shooter, a
+swinging platformer and a 1 to 4 player party game), each a crate to copy.
+
 ## Your own game
 
 A game is a normal macroquad binary crate. Point miniquad at this repository's
