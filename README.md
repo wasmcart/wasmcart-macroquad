@@ -26,6 +26,11 @@ scripts/build.sh            # dist/shapes.wasc, dist/starcatch.wasc
 npx wasmcart dist/starcatch.wasc
 ```
 
+Other Rust ways to write a cart: [wasmcart-rust](https://github.com/wasmcart/wasmcart-rust)
+(the bindings this backend is built on, plus raw GL and wgpu) and
+[wasmcart-bevy](https://github.com/wasmcart/wasmcart-bevy) (Bevy on the
+WebGPU tier).
+
 Complete games: [wasmcart-rust-examples](https://github.com/wasmcart/wasmcart-rust-examples)
 has three macroquad games built on this backend (a twin-stick shooter, a
 swinging platformer and a 1 to 4 player party game), each a crate to copy.
