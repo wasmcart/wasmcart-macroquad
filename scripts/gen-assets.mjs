@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { emblemPixel } from './emblem.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -44,24 +45,14 @@ function png(w, h, rgba) {
   ]);
 }
 
-// A 64x64 emblem: an eight-pointed star in warm orange on a teal disc,
-// transparent outside the disc.
+// A 64x64 emblem (the formula is in emblem.mjs), transparent outside the disc.
 {
   const W = 64, H = 64, px = Buffer.alloc(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const dx = x + 0.5 - 32, dy = y + 0.5 - 32;
-    const r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const c = emblemPixel(x + 0.5 - 32, y + 0.5 - 32);
+    if (!c) continue;
     const i = (y * W + x) * 4;
-    if (r > 30) continue;
-    const star = 10 + 14 * Math.pow(Math.abs(Math.cos(a * 4)), 3);
-    if (r < star) {
-      const t = r / star;
-      px[i] = 255; px[i + 1] = Math.round(200 - 90 * t); px[i + 2] = Math.round(60 - 40 * t);
-    } else {
-      const ring = r > 27 ? 1 : 0;
-      px[i] = ring ? 230 : 20; px[i + 1] = ring ? 240 : 110; px[i + 2] = ring ? 250 : 120;
-    }
-    px[i + 3] = 255;
+    px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
   }
   writeFileSync(path.join(ROOT, 'examples/shapes/assets/emblem.png'), png(W, H, px));
 }

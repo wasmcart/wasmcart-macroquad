@@ -77,6 +77,11 @@ labels and the optional pictures are in
 [AGENTS.md](AGENTS.md) is the checklist for an agent making a game: copy it
 into the game's project.
 
+The two examples here carry theirs in `examples/<name>/art`:
+`scripts/make-art.mjs` draws the icon, cover, background and logo from the
+cart's own shapes, colours and font, and `scripts/capture-art.mjs` shoots the
+title and the labelled screenshots from the running cart.
+
 The cart's size is the game's `Conf` (`window_width` x `window_height`,
 macroquad's default 800x600). With `fullscreen: true` it takes the host's
 preferred size when the host gives one. `request_new_screen_size` resizes the

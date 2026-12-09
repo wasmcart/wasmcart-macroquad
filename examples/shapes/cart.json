@@ -1,5 +1,5 @@
 {
   "title": "macroquad shapes",
   "description": "A tour of macroquad drawing on wasmcart: shapes, text, textures from cart assets and code, and a render target.",
-  "author": "wasmcart-macroquad"
+  "author": "Luis Montes"
 }
