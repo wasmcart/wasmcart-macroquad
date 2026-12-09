@@ -60,9 +60,22 @@ strip = true
 ```sh
 cargo build --release --target wasm32-unknown-unknown
 npx wasmcart-pack --wasm target/wasm32-unknown-unknown/release/mygame.wasm \
-  --assets assets --name mygame --version 0.1.0 -o mygame.wasc
+  --assets assets --art art/ --name mygame --version 0.1.0 -o mygame.wasc \
+  --title "My Game" --description "One or two sentences." --author "Your Name" \
+  --controls dpad,a,b,start --width 800 --height 600
+npx wasmcart check mygame.wasc     # what the cart still lacks (wasmcart 0.47.0 or later)
 npx wasmcart mygame.wasc
 ```
+
+**Art.** A cart for players carries its own pictures: launchers show them, and
+a cart without them is a blank tile. Put `icon.png` (512 x 512, no text),
+`cover.png` (2:3, 600 x 900 or more, the name on it) and three to six
+`screenshot-N.png` of real play in `art/` and pack with `--art art/`; sizes,
+labels and the optional pictures are in
+[docs/art.md](https://github.com/wasmcart/wasmcart/blob/main/docs/art.md).
+`--title`, `--description` and `--author` are the words shown beside them.
+[AGENTS.md](AGENTS.md) is the checklist for an agent making a game: copy it
+into the game's project.
 
 The cart's size is the game's `Conf` (`window_width` x `window_height`,
 macroquad's default 800x600). With `fullscreen: true` it takes the host's
